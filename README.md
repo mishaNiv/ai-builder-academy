@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Builder Academy
 
-## Getting Started
+AI Builder Academy is a course-learning prototype built with Next.js, TypeScript, PostgreSQL, Drizzle, Better Auth, and OpenAI.
 
-First, run the development server:
+## Prototype scope
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Course 1: Foundations of AI-native development
+- Learner dashboard
+- Ordered lesson experience
+- Authentication routes
+- PostgreSQL-backed progress and course schema
+- RAG ingestion, retrieval, and tutor boundaries
+- OpenAI provider module
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Local setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Copy `.env.example` to `.env.local` and set local values.
+2. Start PostgreSQL:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```powershell
+   docker compose up -d postgres
+   ```
 
-## Learn More
+3. Install dependencies:
 
-To learn more about Next.js, take a look at the following resources:
+   ```powershell
+   npm.cmd install
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+4. Start the web app:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   ```powershell
+   npm.cmd run dev
+   ```
 
-## Deploy on Vercel
+Open `http://localhost:3000`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Commands
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `npm.cmd run dev` - development server
+- `npm.cmd run build` - production build
+- `npm.cmd run lint` - lint
+- `npm.cmd run test` - unit tests
+- `npm.cmd run db:generate` - generate migrations
+- `npm.cmd run db:migrate` - apply migrations
+- `npm.cmd run db:seed` - seed Course 1
+- `npm.cmd run rag:ingest` - prepare and ingest course chunks
+- `npm.cmd run rag:evaluate` - run the evaluation scaffold
+
+## Environment variables
+
+See `.env.example`. Do not commit secret values.
+
+## Architecture notes
+
+The Next.js route handlers are the initial application backend. Domain/course logic is kept in `src/content`, database access in `src/db`, and provider-specific model calls in `src/lib/model-provider.ts`. The tutor currently exposes a typed placeholder route; authentication, database persistence, vector retrieval, and generation need provider credentials and migrations before the complete vertical slice is operational.
