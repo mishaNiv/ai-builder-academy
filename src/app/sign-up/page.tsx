@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { authClient } from "@/lib/auth-client";
+import { MIN_PASSWORD_LENGTH } from "@/lib/password-policy";
 
 const inputClass = "mt-2 w-full rounded-lg border border-slate-300 px-3 py-3 font-normal";
 
@@ -13,6 +14,8 @@ export default function SignUpPage() {
   const [submitting, setSubmitting] = useState(false);
   const [industryChoice, setIndustryChoice] = useState("");
   const [reasonChoice, setReasonChoice] = useState("");
+  const [password, setPassword] = useState("");
+  const passwordTooShort = password.length > 0 && password.length < MIN_PASSWORD_LENGTH;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -57,8 +60,10 @@ export default function SignUpPage() {
         </label>
         <label className="block text-sm font-semibold text-slate-700">
           Password
-          <input className={inputClass} name="password" type="password" autoComplete="new-password" minLength={8} maxLength={128} required />
-          <span className="mt-1 block font-normal text-slate-500">At least 8 characters.</span>
+          <input className={inputClass} name="password" type="password" autoComplete="new-password" minLength={MIN_PASSWORD_LENGTH} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} aria-invalid={passwordTooShort} aria-describedby="password-hint" required />
+          <span id="password-hint" aria-live="polite" className={`mt-1 block font-normal ${passwordTooShort ? "text-red-700" : "text-slate-500"}`}>
+            {passwordTooShort ? "Password must be at least 8 characters." : "At least 8 characters."}
+          </span>
         </label>
         <label className="block text-sm font-semibold text-slate-700">
           Age
@@ -68,9 +73,9 @@ export default function SignUpPage() {
           Industry
           <select className={inputClass} name="industry" value={industryChoice} onChange={(event) => setIndustryChoice(event.target.value)} required>
             <option value="">Select an option</option>
-            <option value="Tech">Tech</option>
+            <option value="Tech">Technology</option>
             <option value="Business">Business</option>
-            <option value="Educational">Educational</option>
+            <option value="Educational">Education</option>
             <option value="Medical">Medical</option>
             <option value="Student">Student</option>
             <option value="other">Other</option>
@@ -101,7 +106,7 @@ export default function SignUpPage() {
           </label>
         )}
         {error && <p className="text-sm text-red-700" role="alert">{error}</p>}
-        <button className="w-full rounded-lg bg-slate-950 px-4 py-3 font-semibold text-white disabled:opacity-60" type="submit" disabled={submitting}>
+        <button className="w-full rounded-lg bg-slate-950 px-4 py-3 font-semibold text-white disabled:opacity-60" type="submit" disabled={submitting || password.length < MIN_PASSWORD_LENGTH}>
           {submitting ? "Creating account..." : "Create account"}
         </button>
       </form>

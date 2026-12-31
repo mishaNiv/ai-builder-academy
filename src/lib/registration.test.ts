@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { betterAuth } from "better-auth";
 import { memoryAdapter } from "better-auth/adapters/memory";
+import { MIN_PASSWORD_LENGTH } from "./password-policy";
 import { ageSchema, industrySchema, learningReasonSchema, nameSchema, registrationFields } from "./registration";
 
 describe("registration profile validation", () => {
@@ -18,7 +19,7 @@ describe("registration profile validation", () => {
         database: memoryAdapter(records),
         secret: "test-secret-for-registration-only-12345",
         baseURL: "http://localhost:3000",
-        emailAndPassword: { enabled: true },
+        emailAndPassword: { enabled: true, minPasswordLength: MIN_PASSWORD_LENGTH },
         user: { additionalFields: registrationFields },
       });
       const signUp = (profile: Record<string, unknown>) => auth.handler(new Request(
@@ -37,7 +38,9 @@ describe("registration profile validation", () => {
       ));
 
       expect((await signUp({})).status).toBe(400);
-      expect((await signUp({ industry: "Tech" })).status).toBe(200);
+      expect((await signUp({ industry: "Tech", password: "1234567" })).status).toBe(400);
+      expect(records.user).toHaveLength(0);
+      expect((await signUp({ industry: "Tech", password: "12345678" })).status).toBe(200);
       expect(records.user).toHaveLength(1);
       expect(records.user[0]).toMatchObject({ industry: "Tech" });
       expect(records.user[0]).not.toHaveProperty("learningReason");
