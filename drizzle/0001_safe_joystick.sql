@@ -1,0 +1,1 @@
+ALTER TABLE "user" ALTER COLUMN "learningReason" DROP NOT NULL;
